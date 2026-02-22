@@ -1,0 +1,72 @@
+---
+- name: Configure dev_vm
+  hosts: all
+  become: true
+
+  vars:
+    username: vagrant
+    user_home: "/home/{{ username }}"
+    depot_path: "{{ user_home }}/depot"
+    repo_url: "https://github.com/yourusername/yourrepo.git"
+    fish_config_src: "files/config.fish"
+    fish_config_dir: "{{ user_home }}/.config/fish"
+    fish_config_dest: "{{ fish_config_dir }}/config.fish"
+
+  tasks:
+
+    - name: Update apt cache (if older than 1 hour)
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install required packages
+      apt:
+        name:
+          - git
+          - fish
+        state: present
+
+    - name: Ensure depot directory exists
+      file:
+        path: "{{ depot_path }}"
+        state: directory
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        mode: "0755"
+
+    # - name: Clone or update repository
+    #   git:
+    #     repo: "{{ repo_url }}"
+    #     dest: "{{ depot_path }}"
+    #     version: HEAD
+    #     update: yes
+    #   become_user: "{{ username }}"
+
+    - name: Ensure fish config directory exists
+      file:
+        path: "{{ fish_config_dir }}"
+        state: directory
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        mode: "0755"
+
+    - name: Copy fish config
+      copy:
+        src: "{{ fish_config_src }}"
+        dest: "{{ fish_config_dest }}"
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        mode: "0644"
+
+    - name: Set fish as default shell for user
+      user:
+        name: "{{ username }}"
+        shell: /usr/bin/fish
+
+    - name: Ensure correct ownership of home directory
+      file:
+        path: "{{ user_home }}"
+        state: directory
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        recurse: yes

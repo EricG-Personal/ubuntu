@@ -1,0 +1,119 @@
+##################################
+# VAGRANT
+##################################
+.vagrant/
+*.box
+
+# Log files
+*.log
+
+##################################
+# ANSIBLE
+##################################
+# Retry files
+*.retry
+
+# Vault password files
+.vault_pass
+vault_pass.txt
+
+# Fact cache (if enabled)
+fact_cache/
+
+# Inventory overrides (optional)
+inventory.ini
+hosts.ini
+
+##################################
+# PYTHON
+##################################
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+##################################
+# UV (Astral)
+##################################
+# uv virtual environments
+.venv/
+# uv lock file (commit if you want reproducible builds)
+# uv.lock
+
+##################################
+# VS CODE
+##################################
+.vscode/
+*.code-workspace
+
+##################################
+# macOS
+##################################
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Files that might appear in root of volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+
+##################################
+# IDE / Misc
+##################################
+.idea/
+*.swp
+*.swo
