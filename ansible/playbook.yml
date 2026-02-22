@@ -2,19 +2,15 @@
 - name: Configure dev_vm
   hosts: all
   become: true
-
   vars:
     username: vagrant
     user_home: "/home/{{ username }}"
     depot_path: "{{ user_home }}/depot"
-    repo_url: "https://github.com/yourusername/yourrepo.git"
     fish_config_src: "files/config.fish"
     fish_config_dir: "{{ user_home }}/.config/fish"
     fish_config_dest: "{{ fish_config_dir }}/config.fish"
-
   tasks:
-
-    - name: Update apt cache (if older than 1 hour)
+    - name: Update apt cache
       apt:
         update_cache: yes
         cache_valid_time: 3600
@@ -24,6 +20,7 @@
         name:
           - git
           - fish
+          - cloud-guest-utils
         state: present
 
     - name: Ensure depot directory exists
@@ -33,14 +30,6 @@
         owner: "{{ username }}"
         group: "{{ username }}"
         mode: "0755"
-
-    # - name: Clone or update repository
-    #   git:
-    #     repo: "{{ repo_url }}"
-    #     dest: "{{ depot_path }}"
-    #     version: HEAD
-    #     update: yes
-    #   become_user: "{{ username }}"
 
     - name: Ensure fish config directory exists
       file:
@@ -62,11 +51,3 @@
       user:
         name: "{{ username }}"
         shell: /usr/bin/fish
-
-    - name: Ensure correct ownership of home directory
-      file:
-        path: "{{ user_home }}"
-        state: directory
-        owner: "{{ username }}"
-        group: "{{ username }}"
-        recurse: yes

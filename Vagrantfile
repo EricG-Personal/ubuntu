@@ -7,17 +7,12 @@ Vagrant.configure("2") do |config|
     prl.memory = 16384
     prl.cpus = 6
     prl.update_guest_tools = true
-
-    # Resize disk to 128GB
-    prl.customize ["set", :id, "--device-set", "hdd0", "--size", 131072]
+    prl.linked_clone = false
   end
 
-  # Let Vagrant generate inventory automatically
   config.vm.provision "ansible" do |ansible|
     ansible.playbook = "ansible/playbook.yml"
     ansible.compatibility_mode = "2.0"
-    ansible.become = true
-    ansible.limit = "all"    
-    ansible.verbose = "v"   # increase if debugging (vvv)
+    ansible.verbose = "v"
   end
 end
