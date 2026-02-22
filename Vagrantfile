@@ -1,5 +1,5 @@
 Vagrant.configure("2") do |config|
-  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box = "ubuntu-24.04-aarch64-local"
   config.vm.hostname = "dev-vm"
 
   config.vm.provider "parallels" do |prl|
