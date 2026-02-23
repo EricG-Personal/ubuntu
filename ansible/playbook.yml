@@ -1,7 +1,8 @@
 ---
-- name: Configure dev_vm
+- name: Configure dev-vm
   hosts: all
   become: true
+  
   vars:
     username: vagrant
     user_home: "/home/{{ username }}"
@@ -9,18 +10,29 @@
     fish_config_src: "files/config.fish"
     fish_config_dir: "{{ user_home }}/.config/fish"
     fish_config_dest: "{{ fish_config_dir }}/config.fish"
+
   tasks:
     - name: Update apt cache
       apt:
         update_cache: yes
-        cache_valid_time: 3600
+
+    - name: Preconfigure postfix to avoid interactive prompt
+      debconf:
+        name: postfix
+        question: postfix/main_mailer_type
+        value: "No configuration"
+        vtype: select
 
     - name: Install required packages
       apt:
         name:
           - git
           - fish
-          - cloud-guest-utils
+          - terminator
+          - openssh-server
+          - curl
+          - jq
+          - emacs
         state: present
 
     - name: Ensure depot directory exists
@@ -51,3 +63,66 @@
       user:
         name: "{{ username }}"
         shell: /usr/bin/fish
+
+    - name: Install ubuntu-desktop (GNOME)
+      apt:
+        name: ubuntu-desktop
+        state: present
+
+    - name: Set graphical boot target
+      command: systemctl set-default graphical.target
+
+    #
+    # Disable comms with Ubuntu
+    #
+    - name: Ensure apport config directory exists
+      file:
+        path: "{{ user_home }}/.config/apport"
+        state: directory
+        owner: "{{ username }}"
+        group: "{{ username }}"
+        mode: '0755'
+
+    - name: Disable GNOME initial setup
+      become_user: "{{ username }}"
+      copy:
+        dest: /home/{{ username }}/.config/gnome-initial-setup-done
+        content: "yes\n"
+        mode: '0644'
+
+    - name: Disable Ubuntu welcome screen (ubuntu-advantage)
+      file:
+        path: /etc/xdg/autostart/gnome-initial-setup-first-login.desktop
+        state: absent
+
+    - name: Opt out of Ubuntu data collection
+      become_user: "{{ username }}"
+      copy:
+        dest: /home/{{ username }}/.config/apport/settings
+        content: |
+          [main]
+          participation=false
+        mode: '0644'
+        directory_mode: '0755'
+
+    - name: Opt out of whoopsie data reporting
+      lineinfile:
+        path: /etc/default/whoopsie
+        regexp: '^report_crashes='
+        line: 'report_crashes=false'
+        create: yes
+
+    - name: Disable ubuntu-report
+      command: ubuntu-report send no
+      ignore_errors: yes
+
+    #
+    # Finish up
+    #
+    - name: Reboot to apply desktop environment
+      reboot:
+        reboot_timeout: 600
+        pre_reboot_delay: 10
+        post_reboot_delay: 30
+        connect_timeout: 60
+        test_command: systemctl is-active graphical.target
