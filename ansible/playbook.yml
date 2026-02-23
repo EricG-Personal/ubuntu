@@ -117,6 +117,18 @@
       ignore_errors: yes
 
     #
+    # Expand LVM to use full disk
+    #
+    - name: Resize physical volume to use full disk
+      command: pvresize /dev/sda3
+
+    - name: Extend logical volume to use all free space
+      command: lvextend -l +100%FREE /dev/mapper/ubuntu--vg-ubuntu--lv
+
+    - name: Resize filesystem to use extended logical volume
+      command: resize2fs /dev/mapper/ubuntu--vg-ubuntu--lv
+      
+    #
     # Finish up
     #
     - name: Reboot to apply desktop environment
