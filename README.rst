@@ -6,6 +6,6 @@ bento build \
 
 
 ## export VM as a box (untested)
-vagrant package --output ubuntu-24.04-gnome-aarch64.box
-vagrant box add ubuntu-24.04-gnome-aarch64 ubuntu-24.04-gnome-aarch64.box --provider parallels
+vagrant package --output ubuntu-24.04-c-gnome-aarch64.box
+vagrant box add ubuntu-24.04-c-gnome-aarch64 ubuntu-24.04-c-gnome-aarch64.box --provider parallels
 vagrant box list
