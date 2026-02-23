@@ -1,3 +1,5 @@
+ git clone https://github.com/chef/bento.git
+
 bento build \
     --only=parallels-iso.vm \
     --gui \
